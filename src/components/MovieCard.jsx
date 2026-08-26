@@ -27,13 +27,22 @@ export default function MovieCard({
         <p className="text-sm">⭐ {rating}</p>
         <div className="card-actions justify-end mt-2">
           {watched ? (
-            <span className="badge badge-success">Watched ✓</span>
+            <button
+              className="badge badge-success"
+              onClick={() => onToggleWatched(id)}
+              type="button"
+            >
+              Watched ✓
+            </button>
           ) : (
-            <span className="badge badge-ghost">Unwatched</span>
+            <button
+              className="badge badge-ghost"
+              onClick={() => onToggleWatched(id)}
+              type="button"
+            >
+              Unwatched
+            </button>
           )}
-          <button className="btn btn-sm btn-outline" onClick={() => onToggleWatched(id)} type="button">
-            {watched ? "Mark unwatched" : "Mark watched"}
-          </button>
           <button className="btn btn-sm btn-error btn-outline" onClick={() => onDelete(id)} type="button">
             Delete
           </button>
