@@ -4,6 +4,9 @@ import MovieList from "./components/MovieList";
 import AddMovieForm from "./components/AddMovieForm";
 import FilterBar from "./components/FilterBar";
 import SummaryBar from "./components/SummaryBar";
+import SearchBar from "./components/SearchBar";
+import SearchResults from "./components/SearchResults";
+import { searchMovies, toWatchlistMovie } from "./api/tmdb";
 import initialMovies from "./data/movies";
 
 export default function App() {
@@ -14,6 +17,37 @@ export default function App() {
   const [filter, setFilter] = useState(() => {
     return localStorage.getItem("filter") || "all";
   });
+  const [results, setResults] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!searchTerm) return undefined;
+
+    let isCancelled = false;
+    setResults([]);
+
+    async function fetchResults() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const searchedMovies = await searchMovies(searchTerm);
+        if (!isCancelled) setResults(searchedMovies);
+      } catch {
+        if (!isCancelled) setError("Failed to fetch movies. Try again.");
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    }
+
+    fetchResults();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [searchTerm]);
 
   useEffect(() => {
     localStorage.setItem("movies", JSON.stringify(movies));
@@ -51,6 +85,16 @@ export default function App() {
     setMovies((currentMovies) => [...currentMovies, newMovie]);
   }
 
+  function handleAddFromSearch(tmdbMovie) {
+    setMovies((currentMovies) => {
+      if (currentMovies.some((movie) => movie.id === tmdbMovie.id)) {
+        return currentMovies;
+      }
+
+      return [...currentMovies, toWatchlistMovie(tmdbMovie)];
+    });
+  }
+
   function handleClearAll() {
     if (confirm("Clear your entire watchlist? This cannot be undone.")) {
       setMovies([]);
@@ -65,6 +109,14 @@ export default function App() {
           A collection of movies I've watched and want to watch.
         </p>
       </div>
+      <SearchBar onSearch={setSearchTerm} />
+      <SearchResults
+        results={results}
+        onAdd={handleAddFromSearch}
+        isLoading={isLoading}
+        error={error}
+      />
+      <hr className="my-6" />
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <SummaryBar movies={movies} />
         <button className="btn btn-error btn-sm" onClick={handleClearAll} type="button">
