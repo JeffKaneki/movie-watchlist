@@ -1,4 +1,14 @@
-export default function MovieCard({ title, poster, year, genre, rating, watched }) {
+export default function MovieCard({
+  id,
+  title,
+  poster,
+  year,
+  genre,
+  rating,
+  watched,
+  onToggleWatched,
+  onDelete,
+}) {
   return (
     <div className="card bg-base-100 shadow-xl">
       <figure>
@@ -21,6 +31,12 @@ export default function MovieCard({ title, poster, year, genre, rating, watched 
           ) : (
             <span className="badge badge-ghost">Unwatched</span>
           )}
+          <button className="btn btn-sm btn-outline" onClick={() => onToggleWatched(id)} type="button">
+            {watched ? "Mark unwatched" : "Mark watched"}
+          </button>
+          <button className="btn btn-sm btn-error btn-outline" onClick={() => onDelete(id)} type="button">
+            Delete
+          </button>
         </div>
       </div>
     </div>
