@@ -4,6 +4,8 @@ import MovieList from "./components/MovieList";
 import AddMovieForm from "./components/AddMovieForm";
 import FilterBar from "./components/FilterBar";
 import SummaryBar from "./components/SummaryBar";
+import SearchBar from "./components/SearchBar";
+import SearchResults from "./components/SearchResults";
 import { searchMovies, toWatchlistMovie } from "./api/tmdb";
 import initialMovies from "./data/movies";
 
@@ -107,6 +109,14 @@ export default function App() {
           A collection of movies I've watched and want to watch.
         </p>
       </div>
+      <SearchBar onSearch={setSearchTerm} />
+      <SearchResults
+        results={results}
+        onAdd={handleAddFromSearch}
+        isLoading={isLoading}
+        error={error}
+      />
+      <hr className="my-6" />
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <SummaryBar movies={movies} />
         <button className="btn btn-error btn-sm" onClick={handleClearAll} type="button">
